@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint — Smart Study Planner</title>
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --card: #ffffff;
+      --ink: #1b1f24;
+      --muted: #5c6570;
+      --accent: #1d4ed8;
+      --accent-soft: #e8efff;
+      --warn-bg: #fff4e5;
+      --warn-bd: #f59e0b;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #10b981;
+      --danger: #b91c1c;
+      --line: #e2e6ec;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 14px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .goal-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafbfc;
+    }
+    .stat .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .progress-wrap { margin-top: 12px; }
+    .bar-bg {
+      height: 12px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .alerts { display: grid; gap: 8px; margin-top: 12px; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--warn-bd);
+      background: var(--warn-bg);
+      font-size: 0.92rem;
+    }
+    .alert.ok { border-left-color: var(--ok-bd); background: var(--ok-bg); }
+    .chart-row { display: grid; grid-template-columns: 110px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.9rem; }
+    .chart-track { height: 14px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+    .chart-bar { height: 100%; background: var(--accent); border-radius: 999px; }
+    form.entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 600; }
+    input, select, button {
+      font: inherit;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.ghost { background: transparent; }
+    button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .err { color: var(--danger); font-size: 0.88rem; margin-top: 8px; min-height: 1.2em; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    .actions { display: flex; gap: 6px; }
+    .timer-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .timer-readout { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>StudySprint</h1>
+        <div class="sub">Smart Study Planner · Local browser storage (sample data)</div>
+      </div>
+      <div class="goal-box">
+        <label style="flex-direction:row;align-items:center;gap:6px;">
+          Weekly goal (hrs)
+          <input id="goalInput" type="number" min="1" max="120" step="0.5" style="width:82px;" />
+        </label>
+        <button id="saveGoalBtn" class="primary" type="button">Update Goal</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="grid-4">
+        <div class="stat"><div class="label">Last 7 Days</div><div class="val" id="weekHours">0.0h</div></div>
+        <div class="stat"><div class="label">Remaining Target</div><div class="val" id="remHours">0.0h</div></div>
+        <div class="stat"><div class="label">Weakest Subject</div><div class="val" id="weakSubject">—</div></div>
+        <div class="stat"><div class="label">Total Logs</div><div class="val" id="totalLogs">0</div></div>
+      </div>
+      <div class="progress-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+          <span>Weekly Goal Progress</span>
+          <span id="goalPct">0%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="goalBar"></div></div>
+      </div>
+      <div class="alerts" id="alertsBox"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 8px;font-size:1.05rem;">Study Time per Subject</h2>
+      <div id="chartBox"></div>
+      
