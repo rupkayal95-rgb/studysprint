@@ -6,152 +6,345 @@
   <title>StudySprint — Smart Study Planner</title>
   <style>
     :root {
-      --bg: #f6f4ee;
-      --card: #ffffff;
-      --ink: #1b1f24;
-      --muted: #5c6570;
-      --accent: #1d4ed8;
-      --accent-soft: #e8efff;
-      --warn-bg: #fff4e5;
-      --warn-bd: #f59e0b;
-      --ok-bg: #ecfdf5;
-      --ok-bd: #10b981;
-      --danger: #b91c1c;
-      --line: #e2e6ec;
-      --radius: 12px;
+      --bg: #f6f4ee; --card: #fff; --ink: #1b1f24; --muted: #5c6570;
+      --accent: #1d4ed8; --line: #e2e6ec; --radius: 12px;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.45;
-      padding: 14px;
-    }
-    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
-    header {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: center;
-    }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-    .goal-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-    .stat {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-      background: #fafbfc;
-    }
-    .stat .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
-    .progress-wrap { margin-top: 12px; }
-    .bar-bg {
-      height: 12px;
-      background: var(--line);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-    .alerts { display: grid; gap: 8px; margin-top: 12px; }
-    .alert {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border-left: 4px solid var(--warn-bd);
-      background: var(--warn-bg);
-      font-size: 0.92rem;
-    }
-    .alert.ok { border-left-color: var(--ok-bd); background: var(--ok-bg); }
-    .chart-row { display: grid; grid-template-columns: 110px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.9rem; }
-    .chart-track { height: 14px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
-    .chart-bar { height: 100%; background: var(--accent); border-radius: 999px; }
-    form.entry-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      align-items: end;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); padding: 14px; }
+    .wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
     label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 600; }
-    input, select, button {
-      font: inherit;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--ink);
-    }
-    button { cursor: pointer; font-weight: 600; }
+    input, select, button { font: inherit; padding: 9px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: var(--ink); }
+    button { cursor: pointer; font-weight: 600; touch-action: manipulation; }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.ghost { background: transparent; }
-    button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
-    .err { color: var(--danger); font-size: 0.88rem; margin-top: 8px; min-height: 1.2em; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .stat { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fafbfc; }
+    .val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .err { color: #b91c1c; font-size: 0.88rem; margin-top: 8px; min-height: 1.2em; }
+    .ok { color: #1d4ed8; font-size: 0.88rem; margin-top: 8px; min-height: 1.2em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
     .actions { display: flex; gap: 6px; }
-    .timer-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .timer-readout { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+    <div class="wrap">
+    <div class="card row" style="justify-content:space-between;">
       <div>
-        <h1>StudySprint</h1>
-        <div class="sub">Smart Study Planner · Local browser storage (sample data)</div>
+        <h1 style="margin:0;font-size:1.3rem;">StudySprint</h1>
+        <div style="color:var(--muted);font-size:0.88rem;">Smart Study Planner · Safe local storage</div>
       </div>
-      <div class="goal-box">
-        <label style="flex-direction:row;align-items:center;gap:6px;">
-          Weekly goal (hrs)
-          <input id="goalInput" type="number" min="1" max="120" step="0.5" style="width:82px;" />
-        </label>
+      <div class="row">
+        <label>Weekly goal (hrs) <input id="goalInput" type="number" step="0.5" min="0.5" style="width:90px;" /></label>
         <button id="saveGoalBtn" class="primary" type="button">Update Goal</button>
       </div>
-    </header>
+    </div>
 
-    <section class="card">
+    <div class="card">
       <div class="grid-4">
-        <div class="stat"><div class="label">Last 7 Days</div><div class="val" id="weekHours">0.0h</div></div>
-        <div class="stat"><div class="label">Remaining Target</div><div class="val" id="remHours">0.0h</div></div>
-        <div class="stat"><div class="label">Weakest Subject</div><div class="val" id="weakSubject">—</div></div>
-        <div class="stat"><div class="label">Total Logs</div><div class="val" id="totalLogs">0</div></div>
+        <div class="stat"><div>LAST 7 DAYS</div><div class="val" id="weekHours">0.0h</div></div>
+        <div class="stat"><div>REMAINING TARGET</div><div class="val" id="remHours">0.0h</div></div>
+        <div class="stat"><div>WEAKEST SUBJECT</div><div class="val" id="weakSubject">—</div></div>
+        <div class="stat"><div>TOTAL LOGS</div><div class="val" id="totalLogs">0</div></div>
       </div>
-      <div class="progress-wrap">
-        <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
-          <span>Weekly Goal Progress</span>
-          <span id="goalPct">0%</span>
-        </div>
-        <div class="bar-bg"><div class="bar-fill" id="goalBar"></div></div>
-      </div>
-      <div class="alerts" id="alertsBox"></div>
-    </section>
+      <div id="statusMsg" class="ok"></div>
+    </div>
 
-    <section class="card">
-      <h2 style="margin:0 0 8px;font-size:1.05rem;">Study Time per Subject</h2>
-      <div id="chartBox"></div>
+    <div class="card">
+      <form id="entryForm" class="row" novalidate>
+        <input type="hidden" id="editId" />
+        <label>Date <input id="dateInput" type="date" /></label>
+        <label>Subject
+          <select id="subjectInput">
+            <option value="Science">Science</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="English">English</option>
+            <option value="History">History</option>
+          </select>
+        </label>
+        <label>Minutes <input id="minutesInput" type="number" min="1" max="1440" placeholder="45" style="width:95px;" /></label>
+        <label>Confidence (1–5) <input id="confInput" type="number" min="1" max="5" placeholder="3" style="width:95px;" /></label>
+        <button class="primary" type="submit" id="submitBtn">Save Entry</button>
+        <button type="button" id="resetSampleBtn">Reset Sample Data</button>
+      </form>
+       <div class="err" id="formErr"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Date</th><th>Subject</th><th>Minutes</th><th>Conf.</th><th>Action</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+          </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const statusEl = document.getElementById("statusMsg");
+      const errEl = document.getElementById("formErr");
+
+      window.addEventListener("error", function (ev) {
+        if (errEl) errEl.textContent = "Script error: " + (ev.message || "Unknown");
+      });
+
+      const LOG_KEY = "studysprint_logs_v3";
+      const GOAL_KEY = "studysprint_goal_v3";
+      let memoryStore = {};
+
+      function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
       
+function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+
+      function writeStorage(key, val) {
+        memoryStore[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {
+          statusEl.textContent = "Storage blocked in browser; using temporary memory.";
+        }
+      }
+      function removeStorage(key) {
+        delete memoryStore[key];
+        try {
+          window.localStorage.removeItem(key);
+        } catch (_) {}
+      }
+
+      function offsetDate(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function makeSamples() {
+        return [
+          { id: "1", date: offsetDate(0), subject: "Mathematics", minutes: 60, confidence: 4 },
+          { id: "2", date: offsetDate(-2), subject: "Science", minutes: 45, confidence: 2 },
+          { id: "3", date: offsetDate(-4), subject: "English", minutes: 30, confidence: 5 }
+        ];
+      }
+     function loadLogs() {
+        try {
+          const raw = readStorage(LOG_KEY);
+          if (!raw) return makeSamples();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return makeSamples();
+          const clean = parsed.filter(function (x) {
+            return x && typeof x.id === "string" && typeof x.date === "string" &&
+              typeof x.subject === "string" && Number(x.minutes) > 0;
+          });
+          return clean.length ? clean : makeSamples();
+        } catch (_) {
+          removeStorage(LOG_KEY);
+          return makeSamples();
+        }
+      }
+
+      function loadGoal() {
+        const n = Number(readStorage(GOAL_KEY));
+        return Number.isFinite(n) && n > 0 ? n : 10;
+      }
+
+      let logs = loadLogs();
+      let goal = loadGoal();
+
+      const goalInput = document.getElementById("goalInput");
+      const dateInput = document.getElementById("dateInput");
+      const subjectInput = document.getElementById("subjectInput");
+      const minutesInput = document.getElementById("minutesInput");
+      const confInput = document.getElementById("confInput");
+      const editIdInput = document.getElementById("editId");
+      const submitBtn = document.getElementById("submitBtn");
+      const tbody = document.getElementById("historyBody");
+
+      goalInput.value = String(goal);
+      dateInput.value = offsetDate(0);
+
+      function render() {
+        writeStorage(LOG_KEY, JSON.stringify(logs));
+        writeStorage(GOAL_KEY, String(goal));
+
+        const cutoff = offsetDate(-6);
+        const mins7 = logs
+          .filter(function (l) { return l.date >= cutoff; })
+          .reduce(function (s, l) { return s + Number(l.minutes || 0); }, 0);
+        const hrs7 = mins7 / 60;
+        const rem = Math.max(0, goal - hrs7);
+
+        document.getElementById("weekHours").textContent = hrs7.toFixed(1) + "h";
+        document.getElementById("remHours").textContent = rem.toFixed(1) + "h";
+        document.getElementById("totalLogs").textContent = String(logs.length);
+
+        const map = {};
+        for (const l of logs) {
+          if (!map[l.subject]) map[l.subject] = { sum: 0, n: 0 };
+          map[l.subject].sum += Number(l.confidence || 3);
+          map[l.subject].n += 1;
+        }
+        let weak = "—";
+        let best = Infinity;
+        for (const [subj, stat] of Object.entries(map)) {
+          const avg = stat.sum / stat.n;
+          if (avg < best) {
+            best = avg;
+            weak = subj + " (" + avg.toFixed(1) + ")";
+          }
+        }
+        document.getElementById("weakSubject").textContent = weak;
+
+        const sorted = logs.slice().sort(function (a, b) {
+          return String(b.date).localeCompare(String(a.date));
+        });
+
+        tbody.textContent = "";
+        if (!sorted.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 5;
+          td.textContent = "No logs yet.";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        for (const l of sorted) {
+          const tr = document.createElement("tr");
+
+          const tdDate = document.createElement("td");
+          tdDate.textContent = l.date;
+
+          const tdSubj = document.createElement("td");
+          tdSubj.textContent = l.subject;
+
+          const tdMin = document.createElement("td");
+          tdMin.textContent = String(l.minutes) + "m";
+
+          const tdConf = document.createElement("td");
+          tdConf.textContent = String(l.confidence) + "/5";
+
+          const tdAct = document.createElement("td");
+          const actBox = document.createElement("div");
+          actBox.className = "actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.textContent = "Edit";
+          editBtn.dataset.action = "edit";
+          editBtn.dataset.id = l.id;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.textContent = "Del";
+          delBtn.dataset.action = "del";
+          delBtn.dataset.id = l.id;
+
+          actBox.appendChild(editBtn);
+          actBox.appendChild(delBtn);
+          tdAct.appendChild(actBox);
+
+          tr.appendChild(tdDate);
+          tr.appendChild(tdSubj);
+          tr.appendChild(tdMin);
+          tr.appendChild(tdConf);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        }
+      }
+
+      document.getElementById("saveGoalBtn").addEventListener("click", function () {
+        const v = Number(goalInput.value);
+        if (!Number.isFinite(v) || v <= 0) {
+          errEl.textContent = "Goal 0-এর বেশি হতে হবে।";
+          return;
+        }
+        goal = v;
+        errEl.textContent = "";
+        statusEl.textContent = "Goal updated to " + goal + "h.";
+        render();
+      });
+
+      document.getElementById("entryForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const id = editIdInput.value;
+        const date = dateInput.value || offsetDate(0);
+        const subject = subjectInput.value;
+        const minutes = Number(minutesInput.value);
+        const confidence = Number(confInput.value);
+
+        if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 1440) {
+          errEl.textContent = "Minutes 1 থেকে 1440-এর মধ্যে দিন।";
+          return;
+        }
+        if (!Number.isInteger(confidence) || confidence < 1 || confidence > 5) {
+          errEl.textContent = "Confidence 1 থেকে 5-এর মধ্যে দিন।";
+          return;
+        }
+        errEl.textContent = "";
+
+        if (id) {
+          logs = logs.map(function (l) {
+            return l.id === id ? { id: id, date: date, subject: subject, minutes: minutes, confidence: confidence } : l;
+          });
+          editIdInput.value = "";
+          submitBtn.textContent = "Save Entry";
+          statusEl.textContent = "Entry updated.";
+        } else {
+          logs.push({ id: String(Date.now()), date: date, subject: subject, minutes: minutes, confidence: confidence });
+          statusEl.textContent = "Entry saved.";
+        }
+
+        minutesInput.value = "";
+        confInput.value = "";
+        render();
+      });
+
+      tbody.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === "del") {
+          logs = logs.filter(function (l) { return l.id !== id; });
+          statusEl.textContent = "Entry deleted.";
+          render();
+        } else if (action === "edit") {
+          const item = logs.find(function (l) { return l.id === id; });
+          if (!item) return;
+          editIdInput.value = item.id;
+          dateInput.value = item.date;
+          subjectInput.value = item.subject;
+          minutesInput.value = String(item.minutes);
+          confInput.value = String(item.confidence);
+          submitBtn.textContent = "Update Entry";
+          statusEl.textContent = "Editing entry...";
+        }
+      });
+
+      document.getElementById("resetSampleBtn").addEventListener("click", function () {
+        removeStorage(LOG_KEY);
+        logs = makeSamples();
+        editIdInput.value = "";
+        submitBtn.textContent = "Save Entry";
+        errEl.textContent = "";
+        statusEl.textContent = "Sample data restored.";
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html> 
+          
